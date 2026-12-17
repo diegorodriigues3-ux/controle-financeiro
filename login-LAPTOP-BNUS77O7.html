@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinanceiraMente - Entrar ou Criar Conta</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SDK do Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="icon" href="porquinho.png">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Montserrat:wght@800&display=swap">
+    <style>
+        :root{--fundo:#f4f6fb;--cartao:#fff;--campo:#f4f6fb;--borda:#d5dbe8;--texto:#0B1426;--suave:#556079;--link:#7A5600}
+        html.dark{--fundo:#05070d;--cartao:#101a30;--campo:#0B1426;--borda:#2b3b5c;--texto:#fff;--suave:#aab5c9;--link:#FFC527}
+        *{box-sizing:border-box}
+        body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--fundo);color:var(--texto);font-family:Inter,sans-serif}
+        a{color:inherit;text-decoration:none}
+        .hidden{display:none}
+        header{display:flex;justify-content:space-between;align-items:center;padding:1rem;border-bottom:1px solid var(--borda)}
+        .marca{display:flex;align-items:center;gap:.6rem;font:800 1.2rem Montserrat,sans-serif}
+        .marca img{width:2.5rem;height:2.5rem;border-radius:50%}
+        .marca b{color:var(--link)}
+        .acoes{display:flex;align-items:center;gap:1rem;font-size:.85rem;color:var(--suave)}
+        .tema{border:1px solid var(--borda);background:var(--cartao);color:var(--texto);border-radius:.7rem;min-width:44px;height:44px;cursor:pointer}
+        main{flex:1;display:flex;align-items:center;justify-content:center;gap:4rem;padding:2.5rem 1rem}
+        .lado{max-width:26rem;text-align:center}
+        .lado img{width:100%;max-width:22rem;border-radius:1.5rem;border:2px solid #FFC527;box-shadow:0 0 48px rgba(255,197,39,.25)}
+        .lado p{font:800 italic 1.7rem/1.2 Montserrat,sans-serif;text-transform:uppercase}
+        .lado span{display:block;color:var(--link)}
+        .cartao{width:100%;max-width:26rem;background:var(--cartao);border:1px solid var(--borda);border-radius:1.25rem;padding:2rem}
+        h1{margin:0 0 .5rem;font:800 1.7rem Montserrat,sans-serif;text-align:center}
+        .sub{margin:0 0 1.5rem;text-align:center;color:var(--suave);font-size:.9rem;line-height:1.5}
+        .btn{width:100%;min-height:48px;border-radius:.8rem;font:700 .95rem Inter,sans-serif;cursor:pointer}
+        .google{background:var(--campo);color:var(--texto);border:1px solid var(--borda)}
+        .principal{background:#FFC527;color:#0B1426;border:0;box-shadow:0 0 24px rgba(255,197,39,.35)}
+        .principal:disabled{opacity:.6;cursor:wait}
+        .ou{display:flex;align-items:center;gap:.8rem;margin:1.25rem 0;color:var(--suave);font-size:.75rem;text-transform:uppercase}
+        .ou::before,.ou::after{content:"";flex:1;border-top:1px solid var(--borda)}
+        label{display:block;margin-bottom:.4rem;font-size:.85rem;color:var(--suave)}
+        input{width:100%;min-height:48px;margin-bottom:1rem;padding:0 .9rem;background:var(--campo);color:var(--texto);border:1px solid var(--borda);border-radius:.8rem;font-size:1rem}
+        input:focus{outline:2px solid #FFC527}
+        #mensagem-erro{margin-bottom:1rem;padding:.7rem;border:1px solid #E53935;border-radius:.8rem;color:#E53935;font-size:.85rem;text-align:center}
+        #mensagem-erro.hidden{display:none}
+        .alternar{margin:1.25rem 0 0;text-align:center;font-size:.9rem;color:var(--suave)}
+        .alternar button{background:none;border:0;color:var(--link);font:700 .9rem Inter,sans-serif;cursor:pointer;padding:.5rem}
+        footer{padding:1rem;text-align:center;font-size:.8rem;color:var(--suave);border-top:1px solid var(--borda)}
+        @media(max-width:860px){.lado{display:none}}
+    </style>
+<style>.aceite{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:.85rem;color:var(--suave);cursor:pointer}.aceite.hidden{display:none}.aceite input{width:18px;height:18px;flex:none;margin-top:1px;accent-color:#FFC527}.aceite a,footer a{color:inherit;text-decoration:underline}</style>
+</head>
+<body>
+
+    <!-- Cabeçalho -->
+    <header>
+        <a href="index.html" class="marca"><img src="porquinho.png" alt=""><span>Financeira<b>Mente</b></span></a>
+        <div class="acoes">
+            <button type="button" class="tema" onclick="alternarTema()" aria-label="Alternar tema claro e escuro"><i id="icone-tema" class="fa-solid fa-moon text-sm"></i></button>
+            <a href="index.html">← Início</a>
+        </div>
+    </header>
+
+    <!-- Formulário de Login / Cadastro -->
+    <main>
+        <div class="lado">
+            <img src="porco-hero.jpg" alt="Porquinho de terno fazendo sinal de positivo">
+            <p>Seu dinheiro <span>sem frescura</span></p>
+        </div>
+        <div class="cartao">
+            <h1 id="titulo-auth">Acesse sua Conta</h1>
+            <p id="sub-auth" class="sub">Entre com seu e-mail e senha ou crie sua conta agora</p>
+
+            <button type="button" onclick="loginComGoogle()" class="btn google"><i class="fa-brands fa-google"></i> Continuar com o Google</button>
+
+            <div class="ou">ou com e-mail</div>
+
+            <form id="form-auth" onsubmit="realizarAutenticacao(event)">
+                <label for="email">E-mail</label>
+                <input type="email" id="email" required placeholder="seu@email.com" autocomplete="email">
+                <label for="senha">Senha</label>
+                <input type="password" id="senha" required placeholder="••••••••">
+                <label id="aceite-box" class="aceite hidden"><input type="checkbox" id="aceite-lgpd"> <span>Li e aceito os <a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
+                <div id="mensagem-erro" class="hidden" role="alert"></div>
+                <button type="submit" id="btn-submit" class="btn principal">Entrar na Conta</button>
+            </form>
+
+            <p class="alternar">
+                <span id="texto-alternar">Não tem uma conta?</span>
+                <button type="button" onclick="alternarModo()" id="link-alternar">Criar conta grátis</button>
+            </p>
+        </div>
+    </main>
+
+    <!-- Rodapé -->
+    <footer>© 2026 FinanceiraMente. Todos os direitos reservados. · <a href="termos.html">Termos de Uso</a> · <a href="privacidade.html">Privacidade</a></footer>
+
+    <!-- Conexão e Lógica com o Supabase -->
+    <script>
+        const SUPABASE_URL = "https://ugyrxgpffvrmzomldibk.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_hoyDXLDegE51neY2E7e-FA_m8owsoDe";
+        const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        let ehCadastro = false;
+
+        // Alternar Tema Claro / Escuro
+        function alternarTema() {
+            const html = document.documentElement;
+            const icone = document.getElementById('icone-tema');
+
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                icone.className = 'fa-solid fa-sun text-sm text-amber-500';
+                localStorage.setItem('tema', 'light');
+            } else {
+                html.classList.add('dark');
+                icone.className = 'fa-solid fa-moon text-sm';
+                localStorage.setItem('tema', 'dark');
+            }
+        }
+
+        // Carregar Tema Salvo
+        if (localStorage.getItem('tema') === 'light') {
+            document.documentElement.classList.remove('dark');
+            document.getElementById('icone-tema').className = 'fa-solid fa-sun text-sm text-amber-500';
+        }
+
+        function alternarModo() {
+            ehCadastro = !ehCadastro;
+            const titulo = document.getElementById("titulo-auth");
+            const sub = document.getElementById("sub-auth");
+            const btn = document.getElementById("btn-submit");
+            const txtAlt = document.getElementById("texto-alternar");
+            const linkAlt = document.getElementById("link-alternar");
+            const erroDiv = document.getElementById("mensagem-erro");
+
+            erroDiv.classList.add("hidden");
+            document.getElementById("aceite-box").classList.toggle("hidden", !ehCadastro);
+
+            if (ehCadastro) {
+                titulo.innerText = "Crie sua Conta";
+                sub.innerText = "Preencha os dados abaixo para começar gratuitamente";
+                btn.innerText = "Cadastrar Conta";
+                txtAlt.innerText = "Já tem uma conta?";
+                linkAlt.innerText = "Fazer login";
+            } else {
+                titulo.innerText = "Acesse sua Conta";
+                sub.innerText = "Entre com seu e-mail e senha ou crie sua conta agora";
+                btn.innerText = "Entrar na Conta";
+                txtAlt.innerText = "Não tem uma conta?";
+                linkAlt.innerText = "Criar conta grátis";
+            }
+        }
+
+        async function realizarAutenticacao(event) {
+            event.preventDefault();
+            const email = document.getElementById("email").value;
+            const senha = document.getElementById("senha").value;
+            const erroDiv = document.getElementById("mensagem-erro");
+            const btn = document.getElementById("btn-submit");
+
+            erroDiv.classList.add("hidden");
+            if (ehCadastro && !document.getElementById("aceite-lgpd").checked) {
+                erroDiv.innerText = "Para criar a conta, marque que você leu e aceita os Termos de Uso e a Política de Privacidade.";
+                erroDiv.classList.remove("hidden");
+                return;
+            }
+            btn.disabled = true;
+            btn.innerText = "Processando...";
+
+            try {
+                if (ehCadastro) {
+                    const { data, error } = await db.auth.signUp({ email, password: senha, options: { data: { aceite_termos_em: new Date().toISOString(), versao_termos: "2026-12-16" } } });
+                    if (error) throw error;
+                    alert("Cadastro enviado! Se chegar um e-mail de confirmação, confirme antes de entrar.");
+                    alternarModo();
+                } else {
+                    const { data, error } = await db.auth.signInWithPassword({ email, password: senha });
+                    if (error) throw error;
+                    window.location.href = "dashboard.html";
+                }
+            } catch (err) {
+                erroDiv.innerText = err.message || "Ocorreu um erro ao tentar autenticar.";
+                erroDiv.classList.remove("hidden");
+            } finally {
+                btn.disabled = false;
+                btn.innerText = ehCadastro ? "Cadastrar Conta" : "Entrar na Conta";
+            }
+        }
+
+        async function loginComGoogle() {
+            try {
+                const { data, error } = await db.auth.signInWithOAuth({
+                    provider: 'google',
+                    options: {
+                        redirectTo: window.location.origin + '/dashboard.html'
+                    }
+                });
+                if (error) throw error;
+            } catch (err) {
+                alert("Erro ao conectar com o Google: " + err.message);
+            }
+        }
+
+        if (new URLSearchParams(window.location.search).get('modo') === 'cadastro') {
+            alternarModo();
+        }
+    </script>
+</body>
+</html>
